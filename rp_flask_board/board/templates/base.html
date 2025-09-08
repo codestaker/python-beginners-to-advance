@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board - {% block title %}{% endblock title %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Message Board</h1>
+            <nav>
+                <a href="{{ url_for('pages.index') }}">Home</a>
+                <a href="{{ url_for('pages.about') }}">About</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% for message in get_flashed_messages() %}
+          <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

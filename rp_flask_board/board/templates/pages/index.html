@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="page-header">
+    <h2>{% block title %}Posts{% endblock %}</h2>
+    <a class="btn" href="{{ url_for('pages.create') }}">New Post</a>
+  </div>
+
+  {% for post in posts %}
+    <article class="post">
+      <h3 class="post-title">{{ post['title'] }}</h3>
+      <div class="post-meta">
+        Posted on {{ post['created'].strftime('%B %d, %Y') }}
+      </div>
+      <p class="post-content">{{ post['content'] }}</p>
+    </article>
+  {% else %}
+    <p>No posts here yet. Be the first to create one!</p>
+  {% endfor %}
+{% endblock %}

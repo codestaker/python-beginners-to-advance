@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Complete Guide to Flask: From Zero to Hero</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>The Complete Guide to Flask: From Zero to Hero</h1>
+        <p><em>Your "All-in-One" guide for mastering Flask and SQL for a two-month course.</em></p>
+
+        <div id="toc"></div>
+
+        <section id="intro-webdev">
+            <h2>Chapter 1: The World of Web Development</h2>
+            <h3>How the Web Works: A Quick Tour</h3>
+            <p>When you type a URL into your browser and hit Enter, a fascinating process begins. Your browser sends a <strong>request</strong> to a server somewhere in the world. That server runs some code and sends back a <strong>response</strong>, which is usually the HTML, CSS, and JavaScript that your browser uses to render a webpage. Our job as web developers is to write the code that runs on that server.</p>
+            <h3>What is a Web Framework?</h3>
+            <p>A web framework is a toolkit that makes a web developer's life easier. It provides pre-built components to handle the complex, repetitive tasks of web development, such as routing URLs, managing user sessions, and interacting with databases. This lets us focus on what makes our application unique.</p>
+            <h3>Why Flask? The Philosophy of "Micro"</h3>
+            <p>Flask is a "microframework." This doesn't mean it's only for small projects; it means it has a small, simple core and leaves many decisions up to the developer. This is fantastic for learning because it forces you to understand each piece you add to your project. It's flexible, powerful, and a joy to work with.</p>
+        </section>
+
+        <section id="setup-environment">
+            <h2>Chapter 2: Your Professional Development Environment</h2>
+            <p>Before writing code, we must set up our workspace like professionals. This is the most critical step for avoiding future headaches.</p>
+            <h3>The Importance of a Virtual Environment (`venv`)</h3>
+            <p><strong>This is non-negotiable in modern Python development.</strong> A virtual environment is an isolated directory containing a specific version of Python and all the packages your project needs. It prevents package conflicts between projects and ensures your application is portable—it will run the same way on your computer, your teammate's computer, or a server.</p>
+            <h4>Key Commands for `venv` (Windows PowerShell):</h4>
+            <ol>
+                <li><strong>Create the venv:</strong> In your project's root folder, run: <br><code>python -m venv venv</code><br>This creates a `venv` folder in your project.</li>
+                <li><strong>Activate the venv:</strong> <br><code>.\venv\Scripts\Activate.ps1</code><br>Your terminal prompt will change to `(venv)`, indicating that you are now working inside the isolated environment.</li>
+                <li><strong>Install packages:</strong> <br><code>pip install Flask</code><br>This installs Flask *only* inside your active venv.</li>
+                <li><strong>Deactivate the venv:</strong> <br><code>deactivate</code><br>This returns you to your system's global Python.</li>
+            </ol>
+        </section>
+
+        <section id="first-flask-app">
+            <h2>Chapter 3: Your First Flask App: "Hello, World!"</h2>
+            <p>Let's build the simplest possible Flask app to understand the core components.</p>
+            <h3>The Code Explained Line-by-Line</h3>
+            <p>Create a file named `hello.py`:</p>
+            <pre><code># 1. Import the Flask class. This is the main building block of our app.
+from flask import Flask
+
+# 2. Create an instance of the Flask application.
+# `__name__` is a special Python variable that gives each file a unique name.
+# Flask uses this to know where to find other files like templates.
+app = Flask(__name__)
+
+# 3. This is a Python "decorator". It transforms the function below it.
+# `@app.route('/')` tells Flask that the `hello_world` function should be
+# triggered whenever a user visits the homepage ('/') of our website.
+@app.route('/')
+def hello_world():
+    # 4. This is a "view function". It must return the response that will be
+    # sent back to the user's browser. In this case, it's just a simple string.
+    return 'Hello, World!'
+</code></pre>
+            <h3>Running the App</h3>
+            <ol>
+                <li>Make sure your venv is active.</li>
+                <li>Tell your terminal where to find your app: <code>$env:FLASK_APP = "hello.py"</code></li>
+                <li>Run the development server: <code>flask run</code></li>
+                <li>Visit <code>http://127.0.0.1:5000</code> in your browser.</li>
+            </ol>
+            <p><strong>Note:</strong> The `flask run` command starts a development server. It's great for local development but is NOT suitable for production. We'll touch on this later.</p>
+        </section>
+
+        <section id="templates-deep-dive">
+            <h2>Chapter 4: Templates with Jinja2 - Making HTML Dynamic</h2>
+            <p>Returning plain strings isn't very useful. We need to return full HTML pages. Flask uses the powerful Jinja2 templating engine to do this.</p>
+            <h3>Template Inheritance</h3>
+            <p>Most websites have a consistent layout (header, footer, sidebar). Instead of copying this into every HTML file, we create a `base.html` file and have other templates "extend" it.</p>
+            <h4>`base.html` - The Skeleton</h4>
+            <pre><code><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Site - {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>My Awesome Website</h1>
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html></code></pre>
+            <p>The `{% block %}` tags are placeholders that child templates can fill in.</p>
+            <h4>`index.html` - The Child</h4>
+            <p><strong>Important Note:</strong> This is a child template. It does not need the `<!DOCTYPE html>`, `<head>`, or `<body>` tags because the first line, `{% extends "base.html" %}`, tells Jinja2 to wrap this template's content inside of `base.html`. This is the power of template inheritance! The code below is the <strong>complete and full content</strong> you would put in your `index.html` file.</p>
+            <pre><code>{% extends "base.html" %}
+
+{% block title %}Home Page{% endblock %}
+
+{% block content %}
+    <h2>Welcome to the Home Page!</h2>
+    <p>This content fills in the 'content' block from base.html.</p>
+{% endblock %}</code></pre>
+            <h3>Control Flow and Variables</h3>
+            <p>You can use variables and logic inside your templates.</p>
+            <pre><code><h2>Hello, {{ name }}!</h2>
+
+<ul>
+    {% for item in item_list %}
+        <li>{{ item }}</li>
+    {% endfor %}
+</ul>
+
+{% if user.is_authenticated %}
+    <p>Welcome back, user!</p>
+{% else %}
+    <p>Please log in.</p>
+{% endif %}</code></pre>
+        </section>
+
+        <section id="sql-deep-dive">
+            <h2>Chapter 5: The Definitive Guide to SQL for Web Developers</h2>
+            <p>This chapter is a mini-course in itself. Understanding SQL is a superpower for a web developer.</p>
+            <h3>Core Concepts</h3>
+            <ul>
+                <li><strong>Database:</strong> An organized collection of data.</li>
+                <li><strong>Table:</strong> A collection of related data held in a table format within a database. (e.g., a `users` table, a `posts` table).</li>
+                <li><strong>Column:</strong> A vertical entity in a table that contains all information associated with a specific field in a table. (e.g., `username` column).</li>
+                <li><strong>Row:</strong> A horizontal entity in a table, representing a single record. (e.g., one user's information).</li>
+                <li><strong>Primary Key:</strong> A special column (or columns) that uniquely identifies each row in a table. This is crucial for relating data.</li>
+            </ul>
+            <h3>Essential SQL Commands</h3>
+            <p>Let's use a `users` table as an example.</p>
+            <pre><code>CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    join_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+            <ul>
+                <li><strong>`CREATE TABLE`</strong>: Defines a new table. `UNIQUE` is a constraint that ensures no two users can have the same username or email.</li>
+                <li><strong>`INSERT INTO`</strong>: Adds a new row.
+                    <pre><code>INSERT INTO users (username, email) VALUES ('Alice', 'alice@example.com');</code></pre>
+                </li>
+                <li><strong>`SELECT`</strong>: Retrieves data.
+                    <pre><code>-- Get all users
+SELECT * FROM users;
+-- Get a specific user
+SELECT * FROM users WHERE username = 'Alice';
+-- Get specific columns and order them
+SELECT username, join_date FROM users ORDER BY join_date DESC;</code></pre>
+                </li>
+                <li><strong>`UPDATE`</strong>: Modifies an existing row.
+                    <pre><code>UPDATE users SET email = 'new_email@example.com' WHERE username = 'Alice';</code></pre>
+                </li>
+                <li><strong>`DELETE FROM`</strong>: Removes a row.
+                    <pre><code>DELETE FROM users WHERE username = 'Alice';</code></pre>
+                </li>
+            </ul>
+        </section>
+
+        <section id="flask-best-practices">
+            <h2>Chapter 6: Professional Flask Project Structure</h2>
+            <p>As projects grow, a single file becomes unmanageable. We use the Application Factory pattern and Blueprints to keep our code organized, testable, and scalable.</p>
+            <h3>The Application Factory Pattern Explained</h3>
+            <p>The `create_app` function in our project is the factory. The main benefit is that you can create different versions of your app for different purposes. For example, when you run tests, you can call `create_app` with a special test configuration that uses a separate, temporary database. This is impossible if your app is a single global object.</p>
+            <h3>Blueprints Explained</h3>
+            <p>Blueprints are like mini-Flask apps that can be "registered" with the main application. They allow you to group related routes, templates, and static files together. This is the key to building large, modular applications. Our project uses a `pages` blueprint for all the main pages of the site.</p>
+        </section>
+
+        <section id="next-steps">
+            <h2>Your Path Forward: Project-Based Learning</h2>
+            <p>You have now covered the fundamental theory of Flask and SQL. You understand the "why" behind the code. Now it's time to put it all into practice.</p>
+            <p>The next step is to follow our project-based tutorial. You will use every concept from this guide to build a complete, database-driven message board from scratch. This will solidify your knowledge and give you a real project for your portfolio.</p>
+            <p><strong><a href="flask_tutorial.html">Click here to start the Message Board Project Tutorial &rarr;</a></strong></p>
+        </section>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
